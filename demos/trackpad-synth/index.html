@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="En webbsynth med trackpad-strumming och ackordval."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="synthScript.js" defer></script>
+    <title>Trackpad Guitar</title>
+  </head>
+
+  <body>
+    <main class="instrument">
+      <header class="page-header">
+        <p class="eyebrow">WEBBSYNTH · TRACKPAD</p>
+        <h1>Trackpad Guitar</h1>
+        <p class="intro">
+          Välj ackord med tangenterna. X styr cutoff och Y strummar strängarna.
+        </p>
+      </header>
+
+      <section class="sound-controls" aria-label="Ljudinställningar">
+        <label class="select-control" for="waveform">
+          <span>Vågform</span>
+          <select id="waveform">
+            <option value="triangle" selected>Triangel</option>
+            <option value="sine">Sinus</option>
+            <option value="square">Fyrkant</option>
+            <option value="sawtooth">Sågtand</option>
+          </select>
+        </label>
+
+        <label class="range-control" for="reverb">
+          <span>Reverb <output id="reverbValue">20%</output></span>
+          <input id="reverb" type="range" min="0" max="100" step="1" value="20" />
+        </label>
+
+        <label class="range-control" for="attack">
+          <span>Attack <output id="attackValue">10 ms</output></span>
+          <input
+            id="attack"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.01"
+          />
+        </label>
+
+        <label class="range-control" for="decay">
+          <span>Decay <output id="decayValue">0,15 s</output></span>
+          <input
+            id="decay"
+            type="range"
+            min="0"
+            max="2"
+            step="0.01"
+            value="0.15"
+          />
+        </label>
+
+        <label class="range-control" for="sustain">
+          <span>Sustain <output id="sustainValue">60%</output></span>
+          <input
+            id="sustain"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="60"
+          />
+        </label>
+
+        <label class="range-control" for="release">
+          <span>Release <output id="releaseValue">0,8 s</output></span>
+          <input
+            id="release"
+            type="range"
+            min="0.05"
+            max="3"
+            step="0.05"
+            value="0.8"
+          />
+        </label>
+      </section>
+      <p class="envelope-note">
+        Varje strum går automatiskt genom ADSR; Release startar efter Decay.
+      </p>
+
+      <section class="chord-section" aria-labelledby="chordHeading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ACKORD</p>
+            <h2 id="chordHeading">Cmaj7</h2>
+          </div>
+          <p id="chordNotes" class="chord-notes">C3 · E3 · G3 · B3</p>
+        </div>
+
+        <div id="chordBank" class="chord-bank" aria-label="Välj ackord">
+          <button class="chord-button is-selected" type="button" data-chord="Cmaj7" aria-pressed="true">
+            <kbd>A</kbd><span>Cmaj7</span>
+          </button>
+          <button class="chord-button" type="button" data-chord="Dm7" aria-pressed="false">
+            <kbd>S</kbd><span>Dm7</span>
+          </button>
+          <button class="chord-button" type="button" data-chord="Em7" aria-pressed="false">
+            <kbd>D</kbd><span>Em7</span>
+          </button>
+          <button class="chord-button" type="button" data-chord="Fmaj7" aria-pressed="false">
+            <kbd>F</kbd><span>Fmaj7</span>
+          </button>
+          <button class="chord-button" type="button" data-chord="G7" aria-pressed="false">
+            <kbd>G</kbd><span>G7</span>
+          </button>
+          <button class="chord-button" type="button" data-chord="Am7" aria-pressed="false">
+            <kbd>H</kbd><span>Am7</span>
+          </button>
+          <button class="chord-button" type="button" data-chord="Bm7b5" aria-pressed="false">
+            <kbd>J</kbd><span>Bm7b5</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="playing-section" aria-label="Strängar">
+        <div class="axis-readout">
+          <span><kbd>X</kbd> Cutoff <output id="cutoffValue">980 Hz</output></span>
+          <span><kbd>Y</kbd> Strumma</span>
+          <span><kbd>HOLD</kbd> Delay <output id="delayStatus">Av</output></span>
+        </div>
+        <div class="strum-pad" id="strumPad">
+          <div class="cutoff-cursor" id="cutoffCursor" aria-hidden="true"></div>
+          <div class="string-strip" data-string="0">
+            <span class="string-number">1</span>
+            <span class="string-note">B3</span>
+          </div>
+          <div class="string-strip" data-string="1">
+            <span class="string-number">2</span>
+            <span class="string-note">G3</span>
+          </div>
+          <div class="string-strip" data-string="2">
+            <span class="string-number">3</span>
+            <span class="string-note">E3</span>
+          </div>
+          <div class="string-strip" data-string="3">
+            <span class="string-number">4</span>
+            <span class="string-note">C3</span>
+          </div>
+          <div id="virtualPick" class="virtual-pick" aria-hidden="true"></div>
+          <div id="padOverlay" class="pad-overlay">
+            <p id="padMessage">
+              Starta för att låsa pekaren och strumma med trackpaden.
+            </p>
+            <button id="startStrumming" class="start-button" type="button">
+              Starta strumming
+            </button>
+          </div>
+        </div>
+        <p id="playStatus" class="play-status" role="status">
+          Tryck start för att spela. Esc släpper pekaren.
+        </p>
+      </section>
+
+      <footer class="footer-note">
+        <span>Strumma upp/ner · Välj ackord med A S D F G H J</span>
+        <span>Håll ned klick för delay · Esc avslutar</span>
+      </footer>
+    </main>
+  </body>
+</html>
